@@ -161,18 +161,18 @@
                         <option value="ANGUS">Red Angus</option>
                     </select>
 
-                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
-                        <option value="ALL">Mejor precio: todos</option>
+                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-w-0 min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                        <option value="ALL">Mejor precio</option>
                         <option value="MAYO">Gana 25 de Mayo</option>
                         <option value="ANGUS">Gana Red Angus</option>
                     </select>
 
                     <!-- Orden para mobile (las tablas usan cabeceras ordenables) -->
-                    <select id="mobile-sort" aria-label="Ordenar resultados" class="col-span-2 md:hidden w-full min-h-11 px-3 py-2 text-base font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
-                        <option value="name_asc" selected>Ordenar: Nombre (A-Z)</option>
-                        <option value="diff_desc">Ordenar: Mayor ahorro</option>
-                        <option value="mayo_asc">Ordenar: 25 de Mayo (menor precio)</option>
-                        <option value="angus_asc">Ordenar: Red Angus (menor precio)</option>
+                    <select id="mobile-sort" aria-label="Ordenar resultados" class="md:hidden w-full min-w-0 min-h-11 px-3 py-2 text-base font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                        <option value="name_asc" selected>Nombre (A-Z)</option>
+                        <option value="diff_desc">Mayor ahorro</option>
+                        <option value="mayo_asc">25 de Mayo ($)</option>
+                        <option value="angus_asc">Red Angus ($)</option>
                     </select>
 
                     <!-- Selector de Vista de Sección -->
@@ -279,7 +279,7 @@
                                         Diferencia &amp; Ahorro <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">Sumar</th>
+                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">Cantidad</th>
                             </tr>
                         </thead>
                         <tbody id="regular-table-body" class="divide-y divide-slate-100 dark:divide-carniceria-darkBorder text-sm">
@@ -343,7 +343,7 @@
                                         Ahorro del Pack <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">Sumar</th>
+                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">Cantidad</th>
                             </tr>
                         </thead>
                         <tbody id="promos-table-body" class="divide-y divide-purple-100/60 dark:divide-purple-500/15 text-sm">
@@ -402,7 +402,7 @@
             <!-- Lista de Cortes Seleccionados -->
             <div id="cart-items-container" aria-label="Cortes seleccionados" class="flex-1 overflow-y-auto p-5 space-y-3">
                 <div class="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
-                    Agregá cortes con el botón <strong>Sumar</strong> para simular el costo total de tu compra.
+                    Usá los botones <strong>−</strong> y <strong>+</strong> de cada corte para simular el costo total de tu compra.
                 </div>
             </div>
 
@@ -954,13 +954,45 @@
             return '<span class="text-xs text-slate-500 dark:text-slate-400">Sin comparación</span>';
         }
 
+        function buildQtyStepper(item, st, isPromo, variant = 'table') {
+            const qty = st.inCart ? st.inCart.qty : 0;
+            const corteName = escapeHTML(item.corte_normalizado || 'Sin nombre');
+            const idExpr = jsId(item.id);
+            const unitLabel = isPromo ? `${qty} pack` : `${qty}kg`;
+            const isCompact = variant === 'table';
+            const active = qty > 0;
+
+            const groupClass = isCompact
+                ? 'inline-flex items-center rounded-xl border overflow-hidden'
+                : 'w-full inline-flex items-center rounded-xl border overflow-hidden';
+            const stateClass = active
+                ? 'border-orange-500/50 bg-orange-500/10'
+                : 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800';
+            const buttonClass = isCompact
+                ? 'inline-flex items-center justify-center min-w-9 min-h-9 px-2 text-base font-bold transition disabled:opacity-35 disabled:cursor-not-allowed'
+                : 'flex-1 inline-flex items-center justify-center min-h-11 px-3 text-xl font-bold transition disabled:opacity-35 disabled:cursor-not-allowed';
+            const buttonColor = active
+                ? 'text-orange-700 dark:text-orange-300 hover:bg-orange-500/15'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
+            const labelClass = isCompact
+                ? 'min-w-14 px-1 text-center text-xs font-bold tabular-nums select-none'
+                : 'min-w-20 px-2 text-center text-sm font-bold tabular-nums select-none';
+            const labelColor = active
+                ? 'text-orange-700 dark:text-orange-300'
+                : 'text-slate-600 dark:text-slate-300';
+
+            return `
+                <div class="${groupClass} ${stateClass}" role="group" aria-label="Cantidad de ${corteName}">
+                    <button type="button" onclick="changeCartQty(${idExpr}, -1)" ${qty === 0 ? 'disabled' : ''} aria-label="Restar una unidad de ${corteName}" class="${buttonClass} ${buttonColor}">−</button>
+                    <span class="${labelClass} ${labelColor}" aria-label="${qty} ${isPromo ? 'pack' : 'kg'} en lista">${unitLabel}</span>
+                    <button type="button" onclick="addToCart(${idExpr})" aria-label="Sumar una unidad de ${corteName}" class="${buttonClass} ${buttonColor}">+</button>
+                </div>`;
+        }
+
         function buildRowHTML(item, isPromo) {
             const st = getItemState(item, isPromo);
             const corteName = escapeHTML(item.corte_normalizado || 'Sin nombre');
             const category = escapeHTML(item.categoria || (isPromo ? 'Promoción' : 'Corte x Kg'));
-            const addLabel = st.inCart
-                ? `Sumar otra unidad de ${corteName} (${st.inCart.qty} en lista)`
-                : `Sumar ${corteName} a la simulación de compra`;
 
             return `
             <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition group">
@@ -1002,12 +1034,9 @@
                     ${getDiffHTML(st)}
                 </td>
 
-                <!-- Acción Agregar al Asado -->
+                <!-- Cantidad en la simulación -->
                 <td class="py-3.5 px-4 align-middle text-right">
-                    <button type="button" onclick="addToCart(${jsId(item.id)})" aria-label="${addLabel}" class="inline-flex items-center justify-center gap-1 min-h-9 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${st.inCart ? 'bg-orange-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                        <i data-lucide="${st.inCart ? 'check' : 'plus'}" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                        <span>${st.inCart ? `En lista (${st.inCart.qty})` : 'Sumar'}</span>
-                    </button>
+                    ${buildQtyStepper(item, st, isPromo, 'table')}
                 </td>
             </tr>
             `;
@@ -1017,9 +1046,6 @@
             const st = getItemState(item, isPromo);
             const corteName = escapeHTML(item.corte_normalizado || 'Sin nombre');
             const category = escapeHTML(item.categoria || (isPromo ? 'Promoción' : 'Corte x Kg'));
-            const addLabel = st.inCart
-                ? `Sumar otra unidad de ${corteName} (${st.inCart.qty} en lista)`
-                : `Sumar ${corteName} a la simulación de compra`;
 
             return `
             <article class="p-4 space-y-3">
@@ -1058,10 +1084,7 @@
                     ${getDiffHTML(st)}
                 </div>
 
-                <button type="button" onclick="addToCart(${jsId(item.id)})" aria-label="${addLabel}" class="w-full min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition ${st.inCart ? 'bg-orange-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                    <i data-lucide="${st.inCart ? 'check' : 'plus'}" class="w-4 h-4" aria-hidden="true"></i>
-                    <span>${st.inCart ? `En lista (${st.inCart.qty})` : 'Sumar'}</span>
-                </button>
+                ${buildQtyStepper(item, st, isPromo, 'card')}
             </article>
             `;
         }
@@ -1168,7 +1191,7 @@
             if (cart.length === 0) {
                 container.innerHTML = `
                     <div class="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
-                        Agregá cortes con el botón <strong>Sumar</strong> para simular el costo total de tu compra.
+                        Usá los botones <strong>−</strong> y <strong>+</strong> de cada corte para simular el costo total de tu compra.
                     </div>`;
                 resetCartTotals();
                 return;
