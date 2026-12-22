@@ -64,6 +64,21 @@
                 scroll-behavior: auto !important;
             }
         }
+        /* Vista por local: oculta la columna del local que no está seleccionado */
+        .store-view-mayo [data-store-col="angus"],
+        .store-view-angus [data-store-col="mayo"],
+        .store-view-mayo [data-store-block="angus"],
+        .store-view-angus [data-store-block="mayo"],
+        .store-view-mayo [data-diff-col],
+        .store-view-angus [data-diff-col],
+        .store-view-mayo [data-diff-block],
+        .store-view-angus [data-diff-block] {
+            display: none !important;
+        }
+        .store-view-mayo [data-store-grid],
+        .store-view-angus [data-store-grid] {
+            grid-template-columns: minmax(0, 1fr);
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-carniceria-darkBg dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
@@ -140,16 +155,22 @@
                         <option value="ALL">Categorías</option>
                     </select>
 
-                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <select id="local-filter" aria-label="Filtrar por local" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
                         <option value="ALL">Ambos locales</option>
+                        <option value="MAYO">25 de Mayo</option>
+                        <option value="ANGUS">Red Angus</option>
+                    </select>
+
+                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                        <option value="ALL">Mejor precio: todos</option>
                         <option value="MAYO">Gana 25 de Mayo</option>
                         <option value="ANGUS">Gana Red Angus</option>
                     </select>
 
                     <!-- Orden para mobile (las tablas usan cabeceras ordenables) -->
                     <select id="mobile-sort" aria-label="Ordenar resultados" class="col-span-2 md:hidden w-full min-h-11 px-3 py-2 text-base font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
-                        <option value="diff_desc" selected>Ordenar: Mayor ahorro</option>
-                        <option value="name_asc">Ordenar: Nombre (A-Z)</option>
+                        <option value="name_asc" selected>Ordenar: Nombre (A-Z)</option>
+                        <option value="diff_desc">Ordenar: Mayor ahorro</option>
                         <option value="mayo_asc">Ordenar: 25 de Mayo (menor precio)</option>
                         <option value="angus_asc">Ordenar: Red Angus (menor precio)</option>
                     </select>
@@ -238,24 +259,24 @@
                     <table class="w-full min-w-[640px] text-left border-collapse" aria-label="Cortes por kilogramo: comparación de precios">
                         <thead>
                             <tr class="border-b border-slate-200 dark:border-carniceria-darkBorder bg-slate-50/70 dark:bg-slate-900/40 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                <th scope="col" data-sort-key="corte_normalizado" aria-sort="none" class="py-3 px-3 sm:px-4">
+                                <th scope="col" data-sort-key="corte_normalizado" aria-sort="ascending" class="py-3 px-3 sm:px-4">
                                     <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
-                                        Corte Normalizado <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↕</span>
+                                        Corte Normalizado <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↑</span>
                                     </button>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-store-col="mayo" class="py-3 px-3 sm:px-4 text-right">
                                     <span class="inline-flex items-center justify-end gap-1.5 text-blue-600 dark:text-blue-400">
                                         <span class="w-2 h-2 rounded-full bg-blue-500" aria-hidden="true"></span> 25 de Mayo (x Kg)
                                     </span>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-store-col="angus" class="py-3 px-3 sm:px-4 text-right">
                                     <span class="inline-flex items-center justify-end gap-1.5 text-red-600 dark:text-red-400">
                                         <span class="w-2 h-2 rounded-full bg-red-500" aria-hidden="true"></span> Red Angus (x Kg)
                                     </span>
                                 </th>
-                                <th scope="col" data-sort-key="diferencia_pesos" aria-sort="descending" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-sort-key="diferencia_pesos" data-diff-col aria-sort="none" class="py-3 px-3 sm:px-4 text-right">
                                     <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
-                                        Diferencia &amp; Ahorro <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↓</span>
+                                        Diferencia &amp; Ahorro <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
                                 <th scope="col" class="py-3 px-3 sm:px-4 text-right">Sumar</th>
@@ -302,24 +323,24 @@
                     <table class="w-full min-w-[640px] text-left border-collapse" aria-label="Promociones, packs y cajas: comparación de precios">
                         <thead>
                             <tr class="border-b border-purple-100 dark:border-purple-500/20 bg-purple-50/50 dark:bg-purple-950/20 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                <th scope="col" data-sort-key="corte_normalizado" aria-sort="none" class="py-3 px-3 sm:px-4">
+                                <th scope="col" data-sort-key="corte_normalizado" aria-sort="ascending" class="py-3 px-3 sm:px-4">
                                     <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
-                                        Promoción / Pack <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↕</span>
+                                        Promoción / Pack <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↑</span>
                                     </button>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-store-col="mayo" class="py-3 px-3 sm:px-4 text-right">
                                     <span class="inline-flex items-center justify-end gap-1.5 text-blue-600 dark:text-blue-400">
                                         <span class="w-2 h-2 rounded-full bg-blue-500" aria-hidden="true"></span> 25 de Mayo (Pack / x Kg)
                                     </span>
                                 </th>
-                                <th scope="col" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-store-col="angus" class="py-3 px-3 sm:px-4 text-right">
                                     <span class="inline-flex items-center justify-end gap-1.5 text-red-600 dark:text-red-400">
                                         <span class="w-2 h-2 rounded-full bg-red-500" aria-hidden="true"></span> Red Angus (Pack / x Kg)
                                     </span>
                                 </th>
-                                <th scope="col" data-sort-key="diferencia_pesos" aria-sort="descending" class="py-3 px-3 sm:px-4 text-right">
+                                <th scope="col" data-sort-key="diferencia_pesos" data-diff-col aria-sort="none" class="py-3 px-3 sm:px-4 text-right">
                                     <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
-                                        Ahorro del Pack <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↓</span>
+                                        Ahorro del Pack <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
                                 <th scope="col" class="py-3 px-3 sm:px-4 text-right">Sumar</th>
@@ -463,7 +484,8 @@
         let filteredData = [];
         let cart = []; // { id, qty }
         let sectionView = 'BOTH'; // 'BOTH' | 'REGULAR' | 'PROMOS'
-        let sortConfig = { key: 'diferencia_pesos', direction: 'desc' };
+        let localFilter = 'ALL'; // 'ALL' | 'MAYO' | 'ANGUS'
+        let sortConfig = { key: 'corte_normalizado', direction: 'asc' };
 
         // Helper para identificar si un registro es Promoción / Pack (> 1 kg o es_pack = true)
         const isPromoItem = (item) => Boolean(item.es_pack) || (Number(item.cantidad_kg) > 1);
@@ -484,7 +506,11 @@
         const DEFAULT_SUPABASE_URL = "https://nukgdztrgvystsinjbdr.supabase.co";
         const DEFAULT_SUPABASE_KEY = "sb_publishable_DS3z9GulUKHkCA9xiNQZQA_yLRNZtsY";
 
-        const hasPrice = (value) => value !== null && value !== undefined && value !== '' && !isNaN(value);
+        const hasPrice = (value) => {
+            if (value === null || value === undefined || value === '') return false;
+            const parsed = Number(value);
+            return Number.isFinite(parsed) && parsed > 0;
+        };
 
         // Devuelve el local más barato según los precios reales disponibles
         function getBestStore(item) {
@@ -532,6 +558,7 @@
         function setupEventListeners() {
             document.getElementById('search-input').addEventListener('input', applyFilters);
             document.getElementById('category-filter').addEventListener('change', applyFilters);
+            document.getElementById('local-filter').addEventListener('change', applyFilters);
             document.getElementById('winner-filter').addEventListener('change', applyFilters);
 
             const mobileSort = document.getElementById('mobile-sort');
@@ -733,6 +760,7 @@
         function resetFilters() {
             document.getElementById('search-input').value = '';
             document.getElementById('category-filter').value = 'ALL';
+            document.getElementById('local-filter').value = 'ALL';
             document.getElementById('winner-filter').value = 'ALL';
             setSectionView('BOTH');
             applyFilters();
@@ -743,7 +771,7 @@
                 sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
             } else {
                 sortConfig.key = key;
-                sortConfig.direction = 'desc';
+                sortConfig.direction = key === 'corte_normalizado' ? 'asc' : 'desc';
             }
             applyFilters();
             updateSortIndicators();
@@ -778,7 +806,15 @@
             }
         }
 
+        function applyLocalView() {
+            const localSelect = document.getElementById('local-filter');
+            localFilter = localSelect ? localSelect.value : 'ALL';
+            document.body.classList.toggle('store-view-mayo', localFilter === 'MAYO');
+            document.body.classList.toggle('store-view-angus', localFilter === 'ANGUS');
+        }
+
         function applyFilters() {
+            applyLocalView();
             const search = document.getElementById('search-input').value.trim().toLowerCase();
             const cat = document.getElementById('category-filter').value;
             const winner = document.getElementById('winner-filter').value;
@@ -813,8 +849,13 @@
                         : strB.localeCompare(strA, 'es');
                 }
 
-                const missingA = valA === null || valA === undefined || valA === '' || isNaN(valA);
-                const missingB = valB === null || valB === undefined || valB === '' || isNaN(valB);
+                const isPriceSort = sortConfig.key === 'precio_25_de_mayo' || sortConfig.key === 'precio_red_angus';
+                const missingA = isPriceSort
+                    ? !hasPrice(valA)
+                    : (valA === null || valA === undefined || valA === '' || isNaN(valA));
+                const missingB = isPriceSort
+                    ? !hasPrice(valB)
+                    : (valB === null || valB === undefined || valB === '' || isNaN(valB));
                 if (missingA && missingB) return 0;
                 if (missingA) return 1;
                 if (missingB) return -1;
@@ -935,7 +976,7 @@
                 </td>
 
                 <!-- 25 de Mayo -->
-                <td class="py-3.5 px-4 align-middle text-right">
+                <td data-store-col="mayo" class="py-3.5 px-4 align-middle text-right">
                     <div class="flex flex-col items-end gap-0.5">
                         <div class="flex items-center justify-end gap-2 flex-wrap">
                             ${getPriceHTML(st.hasMayo, st.pMayo, st.isMayoBest)}
@@ -946,7 +987,7 @@
                 </td>
 
                 <!-- Red Angus -->
-                <td class="py-3.5 px-4 align-middle text-right">
+                <td data-store-col="angus" class="py-3.5 px-4 align-middle text-right">
                     <div class="flex flex-col items-end gap-0.5">
                         <div class="flex items-center justify-end gap-2 flex-wrap">
                             ${getPriceHTML(st.hasAngus, st.pAngus, st.isAngusBest)}
@@ -957,7 +998,7 @@
                 </td>
 
                 <!-- Diferencia y Ahorro -->
-                <td class="py-3.5 px-4 align-middle text-right">
+                <td data-diff-col class="py-3.5 px-4 align-middle text-right">
                     ${getDiffHTML(st)}
                 </td>
 
@@ -990,8 +1031,8 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${category}</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
+                <div data-store-grid class="grid grid-cols-2 gap-2.5">
+                    <div data-store-block="mayo" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
                         <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" aria-hidden="true"></span> 25 de Mayo
                         </span>
@@ -1001,7 +1042,7 @@
                         ${isPromo && st.pMayoKg ? `<span class="block text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums mt-0.5">Equivale a ${formatARS(st.pMayoKg)} / kg</span>` : ''}
                         ${st.showMayoName ? `<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(st.mayoName)}</span>` : ''}
                     </div>
-                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
+                    <div data-store-block="angus" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
                         <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
                             <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" aria-hidden="true"></span> Red Angus
                         </span>
@@ -1013,7 +1054,7 @@
                     </div>
                 </div>
 
-                <div class="min-w-0">
+                <div data-diff-block class="min-w-0">
                     ${getDiffHTML(st)}
                 </div>
 
