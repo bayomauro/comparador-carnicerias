@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comparador de Carnicerías - 25 de Mayo vs Red Angus</title>
     <meta name="description" content="Comparador de precios de carnes entre las carnicerías 25 de Mayo y Red Angus: cortes por kilo, promociones, packs y simulador de compra.">
-    <meta name="theme-color" content="#0f1115" id="theme-color-meta">
+    <meta name="theme-color" content="#faf9f9" id="theme-color-meta">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Comparador de Carnicerías - 25 de Mayo vs Red Angus">
     <meta property="og:description" content="Compará cortes, promos y armá tu compra al mejor precio entre 25 de Mayo y Red Angus.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <script>
-        // Evita el parpadeo de tema: por defecto dark, respeta la última elección guardada.
+        // Evita el parpadeo de tema: por defecto claro (Gemini), respeta la última elección guardada.
         try {
-            if (localStorage.getItem('theme') === 'light') {
-                document.documentElement.classList.remove('dark');
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
             }
         } catch (e) {}
     </script>
@@ -22,8 +22,8 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- Lucide Icons (versión fija) -->
     <script src="https://unpkg.com/lucide@1.91.0"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Google Sans Flex (con Inter como respaldo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -31,16 +31,23 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Google Sans Flex', 'Google Sans', 'Inter', 'sans-serif'],
                     },
                     colors: {
                         carniceria: {
-                            mayo: '#3b82f6',      // Azul para 25 de Mayo
-                            angus: '#ef4444',     // Rojo carmesí para Red Angus
-                            ahorro: '#10b981',    // Esmeralda para ahorro
-                            darkBg: '#0f1115',
-                            darkCard: '#161920',
-                            darkBorder: '#262b36'
+                            mayo: 'var(--store-mayo)',
+                            angus: 'var(--store-angus)',
+                            ahorro: 'var(--save)',
+                            darkBg: 'var(--canvas)',
+                            darkCard: 'var(--surface)',
+                            darkBorder: 'var(--chip)',
+                            canvas: 'var(--canvas)',
+                            surface: 'var(--surface)',
+                            chip: 'var(--chip)',
+                            ink: 'var(--ink)',
+                            muted: 'var(--ink-muted)',
+                            primary: 'var(--primary)',
+                            link: 'var(--link)'
                         }
                     }
                 }
@@ -48,13 +55,78 @@
         }
     </script>
     <style>
+        :root {
+            --canvas: #faf9f9;
+            --surface: #ffffff;
+            --chip: #f2f0f0;
+            --chip-strong: #e9e7e7;
+            --ink: #1f1f1f;
+            --ink-black: #000000;
+            --ink-muted: #444746;
+            --ink-icon: #727676;
+            --ink-quiet: #737373;
+            --primary: #9dd2ff;
+            --on-primary: #000000;
+            --glow: #c2e2fd;
+            --link: #0b57d0;
+            --store-mayo: #0b57d0;
+            --store-angus: #b3261e;
+            --save: #146c2e;
+            --row-line: #f0eeee;
+            --shadow-soft: 0 0 20px rgba(0, 0, 0, 0.04);
+            --shadow-pill: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
+        }
+        .dark {
+            --canvas: #111214;
+            --surface: #1b1c1e;
+            --chip: #282a2d;
+            --chip-strong: #33363a;
+            --ink: #e3e3e3;
+            --ink-black: #ffffff;
+            --ink-muted: #b6babf;
+            --ink-icon: #9aa0a6;
+            --ink-quiet: #8f9499;
+            --primary: #9dd2ff;
+            --on-primary: #000000;
+            --glow: #1b3550;
+            --link: #8ab4f8;
+            --store-mayo: #8ab4f8;
+            --store-angus: #f28b82;
+            --save: #81c995;
+            --row-line: #25272a;
+            --shadow-soft: 0 0 24px rgba(0, 0, 0, 0.25);
+            --shadow-pill: 0 2px 10px -2px rgba(0, 0, 0, 0.5);
+        }
+        html { background: var(--canvas); }
+        body {
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: 'Google Sans Flex', 'Google Sans', 'Inter', sans-serif;
+            font-optical-sizing: auto;
+        }
+        /* Halo azul suave detrás del contenido, como en Gemini */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 170px;
+            left: 50%;
+            width: min(980px, 120vw);
+            height: 520px;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at center, var(--glow) 0%, transparent 68%);
+            opacity: 0.6;
+            filter: blur(28px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        header, main { position: relative; z-index: 1; }
         /* Foco visible consistente en todos los controles (teclado) */
         :focus-visible {
-            outline: 2px solid #dc2626 !important;
+            outline: 2px solid var(--link) !important;
             outline-offset: 2px;
         }
         .dark :focus-visible {
-            outline-color: #fca5a5 !important;
+            outline-color: #8ab4f8 !important;
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -79,56 +151,66 @@
         .store-view-angus [data-store-grid] {
             grid-template-columns: minmax(0, 1fr);
         }
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737676' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 34px !important;
+        }
+        .dark select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-carniceria-darkBg dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-carniceria-canvas text-carniceria-ink font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
     <!-- Notificación Toast (Reemplazo de alert()) -->
     <div id="toast-container" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-4 left-3 right-3 sm:bottom-5 sm:left-auto sm:right-5 z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
 
     <!-- Barra de Navegación Superior -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-carniceria-darkCard/95 backdrop-blur-md border-b border-slate-200 dark:border-carniceria-darkBorder">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2.5">
+    <header class="sticky top-0 z-30 bg-carniceria-surface/90 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
             <!-- Logo y Título -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white shadow-lg shadow-red-600/20" aria-hidden="true">
-                    <i data-lucide="beef" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                <div class="w-10 h-10 shrink-0 rounded-full bg-carniceria-chip flex items-center justify-center text-carniceria-ink" aria-hidden="true">
+                    <i data-lucide="beef" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none truncate">Cortes & Precios</h1>
-                        <span id="data-mode-badge" role="status" aria-live="polite" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/20 shrink-0 whitespace-nowrap">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-medium text-base sm:text-lg leading-none truncate text-carniceria-ink">Cortes &amp; Precios</h1>
+                        <span id="data-mode-badge" role="status" aria-live="polite" class="hidden sm:inline-block text-[11px] font-medium px-2.5 py-1 rounded-full bg-carniceria-chip text-carniceria-muted shrink-0 whitespace-nowrap">
                             Conectando…
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">25 de Mayo vs. Red Angus</p>
+                    <p class="text-xs text-carniceria-muted mt-1 truncate">25 de Mayo vs. Red Angus</p>
                 </div>
             </div>
 
             <!-- Controles de Fecha, Tema y Conexión Supabase -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+            <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
                 <!-- Etiqueta informativa de última actualización -->
-                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700" title="Fecha de última actualización de precios">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true"></i>
-                    <span id="last-update-label" class="text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                <div class="hidden sm:flex items-center gap-1.5 bg-carniceria-chip px-3 h-9 rounded-full" title="Fecha de última actualización de precios">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-carniceria-muted shrink-0" aria-hidden="true"></i>
+                    <span id="last-update-label" class="text-xs font-medium text-carniceria-muted whitespace-nowrap">
                         Actualizado: --
                     </span>
                 </div>
 
                 <!-- Botón Carrito / Armador de Asado -->
-                <button type="button" id="cart-open-btn" onclick="toggleDrawer('asado-drawer')" aria-label="Abrir simulador de compra" aria-haspopup="dialog" aria-controls="asado-drawer" class="relative inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-11 sm:min-h-10 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium text-xs hover:opacity-90 transition shadow-sm shrink-0">
-                    <i data-lucide="flame" class="w-4 h-4 text-orange-500" aria-hidden="true"></i>
+                <button type="button" id="cart-open-btn" onclick="toggleDrawer('asado-drawer')" aria-label="Abrir simulador de compra" aria-haspopup="dialog" aria-controls="asado-drawer" class="relative inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 rounded-full bg-carniceria-primary text-[color:var(--on-primary)] font-medium text-sm hover:brightness-95 active:scale-[0.98] transition shrink-0">
+                    <i data-lucide="flame" class="w-4 h-4" aria-hidden="true"></i>
                     <span class="hidden sm:inline">Armar Compra</span>
-                    <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums">0</span>
+                    <span id="cart-badge" class="px-1.5 min-w-5 h-5 inline-flex items-center justify-center rounded-full bg-black/90 text-white text-[10px] font-semibold tabular-nums">0</span>
                 </button>
 
                 <!-- Botón Configurar Supabase -->
-                <button type="button" id="supabase-open-btn" onclick="toggleModal('supabase-modal')" aria-label="Configurar conexión a Supabase" aria-haspopup="dialog" aria-controls="supabase-modal" title="Conectar a Supabase" class="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-10 sm:min-h-10 p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300 shrink-0">
+                <button type="button" id="supabase-open-btn" onclick="toggleModal('supabase-modal')" aria-label="Configurar conexión a Supabase" aria-haspopup="dialog" aria-controls="supabase-modal" title="Conectar a Supabase" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-carniceria-chip hover:bg-[color:var(--chip-strong)] transition text-carniceria-icon shrink-0">
                     <i data-lucide="database" class="w-4 h-4" aria-hidden="true"></i>
                 </button>
 
                 <!-- Toggle Dark/Light Mode -->
-                <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema" title="Cambiar tema" class="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-10 sm:min-h-10 p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300 shrink-0">
+                <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema" title="Cambiar tema" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-carniceria-chip hover:bg-[color:var(--chip-strong)] transition text-carniceria-icon shrink-0">
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block" aria-hidden="true"></i>
                     <i data-lucide="moon" class="w-4 h-4 block dark:hidden" aria-hidden="true"></i>
                 </button>
@@ -140,35 +222,35 @@
     <main id="main-content" aria-busy="true" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 overflow-x-hidden">
 
         <!-- Barra de Filtros y Búsqueda -->
-        <section class="bg-white dark:bg-carniceria-darkCard p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-carniceria-darkBorder shadow-sm space-y-3">
+        <section class="bg-carniceria-surface p-3.5 sm:p-4 rounded-[32px] shadow-[0_0_20px_rgba(0,0,0,0.04)] dark:shadow-[0_0_24px_rgba(0,0,0,0.25)] space-y-3">
             <div class="flex flex-col lg:flex-row gap-3 justify-between">
                 <!-- Buscador -->
                 <div class="relative flex-1 min-w-0">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+                    <i data-lucide="search" class="w-4 h-4 text-carniceria-icon absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                     <input type="text" id="search-input" aria-label="Buscar corte o pack" placeholder="Buscar corte o pack..." enterkeyhint="search"
-                        class="w-full min-h-11 sm:min-h-10 pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                        class="w-full h-11 pl-11 pr-4 py-2 text-base sm:text-[15px] rounded-full bg-carniceria-chip border-0 text-carniceria-ink placeholder:text-carniceria-icon focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                 </div>
 
                 <!-- Filtros Rápidos -->
                 <div class="grid grid-cols-2 md:flex md:flex-wrap items-center gap-2">
-                    <select id="category-filter" aria-label="Filtrar por categoría" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <select id="category-filter" aria-label="Filtrar por categoría" class="w-full md:w-auto h-11 md:h-10 px-4 py-2 text-base md:text-sm font-medium rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                         <option value="ALL">Categorías</option>
                     </select>
 
-                    <select id="local-filter" aria-label="Filtrar por local" class="w-full md:w-auto min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <select id="local-filter" aria-label="Filtrar por local" class="w-full md:w-auto h-11 md:h-10 px-4 py-2 text-base md:text-sm font-medium rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                         <option value="ALL">Ambos locales</option>
                         <option value="MAYO">25 de Mayo</option>
                         <option value="ANGUS">Red Angus</option>
                     </select>
 
-                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-w-0 min-h-11 md:min-h-9 px-3 py-2 text-base md:text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <select id="winner-filter" aria-label="Filtrar por local más barato" class="w-full md:w-auto min-w-0 h-11 md:h-10 px-4 py-2 text-base md:text-sm font-medium rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                         <option value="ALL">Mejor precio</option>
                         <option value="MAYO">Gana 25 de Mayo</option>
                         <option value="ANGUS">Gana Red Angus</option>
                     </select>
 
                     <!-- Orden para mobile (las tablas usan cabeceras ordenables) -->
-                    <select id="mobile-sort" aria-label="Ordenar resultados" class="md:hidden w-full min-w-0 min-h-11 px-3 py-2 text-base font-medium rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <select id="mobile-sort" aria-label="Ordenar resultados" class="md:hidden w-full min-w-0 h-11 px-4 py-2 text-base font-medium rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                         <option value="name_asc" selected>Nombre (A-Z)</option>
                         <option value="diff_desc">Mayor ahorro</option>
                         <option value="mayo_asc">25 de Mayo ($)</option>
@@ -176,15 +258,15 @@
                     </select>
 
                     <!-- Selector de Vista de Sección -->
-                    <div class="col-span-2 grid grid-cols-3 md:inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/90 p-1 border border-slate-200 dark:border-slate-700" role="group" aria-label="Sección a mostrar">
-                        <button type="button" id="view-both-btn" onclick="setSectionView('BOTH')" aria-pressed="true" class="px-2 min-h-10 py-1.5 md:py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition text-center">
+                    <div class="col-span-2 grid grid-cols-3 md:inline-flex rounded-full bg-carniceria-chip p-1" role="group" aria-label="Sección a mostrar">
+                        <button type="button" id="view-both-btn" onclick="setSectionView('BOTH')" aria-pressed="true" class="px-3 h-10 md:h-8 py-1 text-xs font-medium rounded-full bg-carniceria-surface text-carniceria-ink shadow-sm transition text-center">
                             Ambas
                         </button>
-                        <button type="button" id="view-regular-btn" onclick="setSectionView('REGULAR')" aria-pressed="false" class="px-2 min-h-10 py-1.5 md:py-1 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition text-center">
+                        <button type="button" id="view-regular-btn" onclick="setSectionView('REGULAR')" aria-pressed="false" class="px-3 h-10 md:h-8 py-1 text-xs font-medium rounded-full text-carniceria-muted hover:text-carniceria-ink transition text-center">
                             Cortes (1Kg)
                         </button>
-                        <button type="button" id="view-promos-btn" onclick="setSectionView('PROMOS')" aria-pressed="false" class="px-2 min-h-10 py-1.5 md:py-1 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1">
-                            <i data-lucide="sparkles" class="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" aria-hidden="true"></i>
+                        <button type="button" id="view-promos-btn" onclick="setSectionView('PROMOS')" aria-pressed="false" class="px-3 h-10 md:h-8 py-1 text-xs font-medium rounded-full text-carniceria-muted hover:text-carniceria-ink transition flex items-center justify-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3 text-carniceria-icon shrink-0" aria-hidden="true"></i>
                             <span>Promos</span>
                         </button>
                     </div>
@@ -194,36 +276,36 @@
 
         <!-- Estado de Carga -->
         <div id="loading-state" class="space-y-3" role="status" aria-live="polite">
-            <div class="flex items-center gap-2 px-1 text-sm text-slate-600 dark:text-slate-300">
-                <span class="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-600 border-t-red-600 animate-spin" aria-hidden="true"></span>
+            <div class="flex items-center gap-2 px-1 text-sm text-carniceria-muted">
+                <span class="w-4 h-4 rounded-full border-2 border-[color:var(--chip-strong)] border-t-[color:var(--link)] animate-spin" aria-hidden="true"></span>
                 <span>Cargando precios...</span>
             </div>
-            <div class="bg-white dark:bg-carniceria-darkCard rounded-2xl border border-slate-200 dark:border-carniceria-darkBorder p-4 space-y-4 animate-pulse" aria-hidden="true">
+            <div class="bg-carniceria-surface rounded-[32px] p-4 space-y-4 animate-pulse" aria-hidden="true">
                 <div class="flex items-center justify-between gap-4">
-                    <div class="h-4 w-40 max-w-[55%] rounded bg-slate-200 dark:bg-slate-800"></div>
-                    <div class="h-7 w-20 rounded-full bg-slate-200 dark:bg-slate-800"></div>
+                    <div class="h-4 w-40 max-w-[55%] rounded bg-carniceria-chip"></div>
+                    <div class="h-7 w-20 rounded-full bg-carniceria-chip"></div>
                 </div>
                 <div class="space-y-4">
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-                        <div class="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-28 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="hidden md:block h-8 w-20 rounded-xl bg-slate-200 dark:bg-slate-800 justify-self-end"></div>
+                        <div class="h-4 w-3/4 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-28 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="hidden md:block h-8 w-20 rounded-full bg-carniceria-chip justify-self-end"></div>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-                        <div class="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-28 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="hidden md:block h-8 w-20 rounded-xl bg-slate-200 dark:bg-slate-800 justify-self-end"></div>
+                        <div class="h-4 w-2/3 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-28 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="hidden md:block h-8 w-20 rounded-full bg-carniceria-chip justify-self-end"></div>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-                        <div class="h-4 w-4/5 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
-                        <div class="h-5 w-28 rounded bg-slate-200 dark:bg-slate-800 col-span-2 md:col-span-1"></div>
-                        <div class="hidden md:block h-8 w-20 rounded-xl bg-slate-200 dark:bg-slate-800 justify-self-end"></div>
+                        <div class="h-4 w-4/5 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-24 rounded bg-carniceria-chip"></div>
+                        <div class="h-5 w-28 rounded bg-carniceria-chip col-span-2 md:col-span-1"></div>
+                        <div class="hidden md:block h-8 w-20 rounded-full bg-carniceria-chip justify-self-end"></div>
                     </div>
                 </div>
             </div>
@@ -233,61 +315,61 @@
         <section id="regular-section" class="hidden space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true">
+                    <div class="w-10 h-10 rounded-full bg-carniceria-chip flex items-center justify-center text-carniceria-ink shrink-0" aria-hidden="true">
                         <i data-lucide="beef" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="font-bold text-base sm:text-base text-slate-900 dark:text-white">
+                            <h2 class="font-normal text-xl sm:text-2xl text-carniceria-ink">
                                 <span class="hidden sm:inline">Cortes por Kilogramo (Venta Normal)</span>
                                 <span class="sm:hidden">Cortes por kg</span>
                             </h2>
-                            <span id="regular-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">0</span>
+                            <span id="regular-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-carniceria-chip text-carniceria-muted tabular-nums">0</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Comparativa directa mano a mano por 1 Kg de corte</p>
+                        <p class="text-xs text-carniceria-muted">Comparativa directa mano a mano por 1 Kg de corte</p>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-carniceria-darkCard rounded-2xl border border-slate-200 dark:border-carniceria-darkBorder shadow-sm overflow-hidden">
+            <div class="bg-carniceria-surface rounded-[32px] shadow-[0_0_20px_rgba(0,0,0,0.04)] dark:shadow-[0_0_24px_rgba(0,0,0,0.25)] overflow-hidden">
                 <!-- Vista mobile: tarjetas apiladas -->
-                <div id="regular-mobile-list" class="md:hidden divide-y divide-slate-100 dark:divide-carniceria-darkBorder">
+                <div id="regular-mobile-list" class="md:hidden divide-y divide-[color:var(--row-line)]">
                     <!-- Tarjetas de cortes normales -->
                 </div>
                 <!-- Vista desktop: tabla -->
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full min-w-[640px] text-left border-collapse" aria-label="Cortes por kilogramo: comparación de precios">
                         <thead>
-                            <tr class="border-b border-slate-200 dark:border-carniceria-darkBorder bg-slate-50/70 dark:bg-slate-900/40 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <tr class="bg-carniceria-chip/60 text-xs font-medium text-carniceria-muted">
                                 <th scope="col" data-sort-key="corte_normalizado" aria-sort="ascending" class="py-3 px-3 sm:px-4">
-                                    <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
+                                    <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-medium text-carniceria-muted hover:text-carniceria-ink rounded-full transition">
                                         Corte Normalizado <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↑</span>
                                     </button>
                                 </th>
                                 <th scope="col" data-store-col="mayo" class="py-3 px-3 sm:px-4 text-right">
-                                    <span class="inline-flex items-center justify-end gap-1.5 text-blue-600 dark:text-blue-400">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500" aria-hidden="true"></span> 25 de Mayo (x Kg)
+                                    <span class="inline-flex items-center justify-end gap-1.5 text-[color:var(--store-mayo)]">
+                                        <span class="w-2 h-2 rounded-full bg-[color:var(--store-mayo)]" aria-hidden="true"></span> 25 de Mayo (x Kg)
                                     </span>
                                 </th>
                                 <th scope="col" data-store-col="angus" class="py-3 px-3 sm:px-4 text-right">
-                                    <span class="inline-flex items-center justify-end gap-1.5 text-red-600 dark:text-red-400">
-                                        <span class="w-2 h-2 rounded-full bg-red-500" aria-hidden="true"></span> Red Angus (x Kg)
+                                    <span class="inline-flex items-center justify-end gap-1.5 text-[color:var(--store-angus)]">
+                                        <span class="w-2 h-2 rounded-full bg-[color:var(--store-angus)]" aria-hidden="true"></span> Red Angus (x Kg)
                                     </span>
                                 </th>
                                 <th scope="col" data-sort-key="diferencia_pesos" data-diff-col aria-sort="none" class="py-3 px-3 sm:px-4 text-right">
-                                    <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
+                                    <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-medium text-carniceria-muted hover:text-carniceria-ink rounded-full transition">
                                         Diferencia &amp; Ahorro <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
                                 <th scope="col" class="py-3 px-3 sm:px-4 text-right">Cantidad</th>
                             </tr>
                         </thead>
-                        <tbody id="regular-table-body" class="divide-y divide-slate-100 dark:divide-carniceria-darkBorder text-sm">
+                        <tbody id="regular-table-body" class="divide-y divide-[color:var(--row-line)] text-sm">
                             <!-- Filas de cortes normales -->
                         </tbody>
                     </table>
                 </div>
-                <div id="regular-empty-state" class="hidden py-8 px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div id="regular-empty-state" class="hidden py-8 px-4 text-center text-sm text-carniceria-muted">
                     No hay cortes individuales que coincidan con los filtros actuales.
                 </div>
             </div>
@@ -297,83 +379,83 @@
         <section id="promos-section" class="hidden space-y-3 pt-2">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="p-2 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 shrink-0" aria-hidden="true">
+                    <div class="w-10 h-10 rounded-full bg-carniceria-chip flex items-center justify-center text-carniceria-ink shrink-0" aria-hidden="true">
                         <i data-lucide="boxes" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="font-bold text-base sm:text-base text-slate-900 dark:text-white">
+                            <h2 class="font-normal text-xl sm:text-2xl text-carniceria-ink">
                                 <span class="hidden sm:inline">Promociones, Packs y Cajas (+1 Kg)</span>
                                 <span class="sm:hidden">Promos y packs</span>
                             </h2>
-                            <span id="promos-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/20 tabular-nums">0</span>
+                            <span id="promos-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-carniceria-chip text-carniceria-muted tabular-nums">0</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Combos por cantidad con cálculo automático del valor equivalente por 1 Kg</p>
+                        <p class="text-xs text-carniceria-muted">Combos por cantidad con cálculo automático del valor equivalente por 1 Kg</p>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-gradient-to-b from-purple-500/[0.03] to-transparent dark:from-purple-500/[0.05] bg-white dark:bg-carniceria-darkCard rounded-2xl border border-purple-200/80 dark:border-purple-500/25 shadow-sm overflow-hidden">
+            <div class="bg-carniceria-surface rounded-[32px] shadow-[0_0_20px_rgba(0,0,0,0.04)] dark:shadow-[0_0_24px_rgba(0,0,0,0.25)] overflow-hidden">
                 <!-- Vista mobile: tarjetas apiladas -->
-                <div id="promos-mobile-list" class="md:hidden divide-y divide-purple-100/70 dark:divide-purple-500/15">
+                <div id="promos-mobile-list" class="md:hidden divide-y divide-[color:var(--row-line)]">
                     <!-- Tarjetas de promos y packs -->
                 </div>
                 <!-- Vista desktop: tabla -->
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full min-w-[640px] text-left border-collapse" aria-label="Promociones, packs y cajas: comparación de precios">
                         <thead>
-                            <tr class="border-b border-purple-100 dark:border-purple-500/20 bg-purple-50/50 dark:bg-purple-950/20 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <tr class="bg-carniceria-chip/60 text-xs font-medium text-carniceria-muted">
                                 <th scope="col" data-sort-key="corte_normalizado" aria-sort="ascending" class="py-3 px-3 sm:px-4">
-                                    <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
+                                    <button type="button" data-sort-btn="corte_normalizado" onclick="sortTable('corte_normalizado')" class="inline-flex items-center gap-1.5 text-xs font-medium text-carniceria-muted hover:text-carniceria-ink rounded-full transition">
                                         Promoción / Pack <span data-sort-icon="corte_normalizado" aria-hidden="true" class="text-[10px]">↑</span>
                                     </button>
                                 </th>
                                 <th scope="col" data-store-col="mayo" class="py-3 px-3 sm:px-4 text-right">
-                                    <span class="inline-flex items-center justify-end gap-1.5 text-blue-600 dark:text-blue-400">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500" aria-hidden="true"></span> 25 de Mayo (Pack / x Kg)
+                                    <span class="inline-flex items-center justify-end gap-1.5 text-[color:var(--store-mayo)]">
+                                        <span class="w-2 h-2 rounded-full bg-[color:var(--store-mayo)]" aria-hidden="true"></span> 25 de Mayo (Pack / x Kg)
                                     </span>
                                 </th>
                                 <th scope="col" data-store-col="angus" class="py-3 px-3 sm:px-4 text-right">
-                                    <span class="inline-flex items-center justify-end gap-1.5 text-red-600 dark:text-red-400">
-                                        <span class="w-2 h-2 rounded-full bg-red-500" aria-hidden="true"></span> Red Angus (Pack / x Kg)
+                                    <span class="inline-flex items-center justify-end gap-1.5 text-[color:var(--store-angus)]">
+                                        <span class="w-2 h-2 rounded-full bg-[color:var(--store-angus)]" aria-hidden="true"></span> Red Angus (Pack / x Kg)
                                     </span>
                                 </th>
                                 <th scope="col" data-sort-key="diferencia_pesos" data-diff-col aria-sort="none" class="py-3 px-3 sm:px-4 text-right">
-                                    <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wider hover:text-slate-900 dark:hover:text-white rounded">
+                                    <button type="button" data-sort-btn="diferencia_pesos" onclick="sortTable('diferencia_pesos')" class="inline-flex items-center justify-end gap-1.5 text-xs font-medium text-carniceria-muted hover:text-carniceria-ink rounded-full transition">
                                         Ahorro del Pack <span data-sort-icon="diferencia_pesos" aria-hidden="true" class="text-[10px]">↕</span>
                                     </button>
                                 </th>
                                 <th scope="col" class="py-3 px-3 sm:px-4 text-right">Cantidad</th>
                             </tr>
                         </thead>
-                        <tbody id="promos-table-body" class="divide-y divide-purple-100/60 dark:divide-purple-500/15 text-sm">
+                        <tbody id="promos-table-body" class="divide-y divide-[color:var(--row-line)] text-sm">
                             <!-- Filas de packs y promociones > 1kg -->
                         </tbody>
                     </table>
                 </div>
-                <div id="promos-empty-state" class="hidden py-8 px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div id="promos-empty-state" class="hidden py-8 px-4 text-center text-sm text-carniceria-muted">
                     No hay promociones o packs de más de 1 Kg que coincidan con los filtros actuales.
                 </div>
             </div>
         </section>
 
         <!-- Estado Vacío Global -->
-        <div id="global-empty-state" class="hidden bg-white dark:bg-carniceria-darkCard rounded-2xl border border-slate-200 dark:border-carniceria-darkBorder py-12 text-center px-4">
-            <i data-lucide="search-x" class="w-10 h-10 text-slate-500 dark:text-slate-400 mx-auto mb-2" aria-hidden="true"></i>
-            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No se encontraron cortes ni promociones con esos filtros</p>
-            <button type="button" onclick="resetFilters()" class="mt-1 inline-flex items-center min-h-11 px-3 text-sm text-blue-600 dark:text-blue-400 hover:underline">Limpiar filtros</button>
+        <div id="global-empty-state" class="hidden bg-carniceria-surface rounded-[32px] shadow-[0_0_20px_rgba(0,0,0,0.04)] dark:shadow-[0_0_24px_rgba(0,0,0,0.25)] py-12 text-center px-4">
+            <i data-lucide="search-x" class="w-10 h-10 text-carniceria-icon mx-auto mb-3" aria-hidden="true"></i>
+            <p class="text-[15px] font-normal text-carniceria-ink">No se encontraron cortes ni promociones con esos filtros</p>
+            <button type="button" onclick="resetFilters()" class="mt-1 inline-flex items-center min-h-11 px-3 text-sm text-[color:var(--store-mayo)] hover:underline">Limpiar filtros</button>
         </div>
 
         <!-- Estado de Error de Conexión -->
-        <div id="connection-error-state" class="hidden bg-white dark:bg-carniceria-darkCard rounded-2xl border border-rose-200 dark:border-rose-500/30 py-12 px-4 text-center">
-            <i data-lucide="wifi-off" class="w-10 h-10 text-rose-600 dark:text-rose-400 mx-auto mb-3" aria-hidden="true"></i>
-            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">No se pudieron cargar los precios</p>
-            <p id="connection-error-message" class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto"></p>
+        <div id="connection-error-state" class="hidden bg-carniceria-surface rounded-[32px] shadow-[0_0_20px_rgba(0,0,0,0.04)] dark:shadow-[0_0_24px_rgba(0,0,0,0.25)] py-12 px-4 text-center">
+            <i data-lucide="wifi-off" class="w-10 h-10 text-carniceria-icon mx-auto mb-3" aria-hidden="true"></i>
+            <p class="text-[15px] font-medium text-carniceria-ink">No se pudieron cargar los precios</p>
+            <p id="connection-error-message" class="text-sm text-carniceria-muted mt-1 max-w-md mx-auto"></p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <button type="button" onclick="connectSupabase()" class="inline-flex items-center justify-center min-h-11 px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+                <button type="button" onclick="connectSupabase()" class="inline-flex items-center justify-center min-h-11 px-4 py-2 text-sm font-semibold rounded-full bg-carniceria-primary text-[color:var(--on-primary)] hover:brightness-95 transition">
                     Reintentar
                 </button>
-                <button type="button" onclick="toggleModal('supabase-modal')" class="inline-flex items-center justify-center min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button type="button" onclick="toggleModal('supabase-modal')" class="inline-flex items-center justify-center min-h-11 px-4 py-2 text-sm font-medium rounded-full bg-carniceria-chip text-carniceria-ink hover:bg-[color:var(--chip-strong)] transition">
                     Configurar conexión
                 </button>
             </div>
@@ -383,53 +465,53 @@
     <!-- Drawer Lateral: Armador de Compra / Calculadora de Asado -->
     <div id="asado-drawer" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleDrawer('asado-drawer')" aria-hidden="true"></div>
-        <div role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-carniceria-darkCard border-l border-slate-200 dark:border-carniceria-darkBorder shadow-2xl flex flex-col">
-            <div class="p-5 border-b border-slate-200 dark:border-carniceria-darkBorder flex items-center justify-between gap-3">
+        <div role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-carniceria-surface shadow-2xl flex flex-col">
+            <div class="p-5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0" aria-hidden="true">
+                    <div class="w-10 h-10 rounded-full bg-carniceria-chip flex items-center justify-center text-carniceria-ink shrink-0" aria-hidden="true">
                         <i data-lucide="flame" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
-                        <h3 id="cart-drawer-title" class="font-bold text-base">Simulador de Compra</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Calculá dónde conviene comprar tu pedido</p>
+                        <h3 id="cart-drawer-title" class="font-medium text-base">Simulador de Compra</h3>
+                        <p class="text-xs text-carniceria-muted">Calculá dónde conviene comprar tu pedido</p>
                     </div>
                 </div>
-                <button type="button" onclick="toggleDrawer('asado-drawer')" aria-label="Cerrar simulador de compra" data-autofocus class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                <button type="button" onclick="toggleDrawer('asado-drawer')" aria-label="Cerrar simulador de compra" data-autofocus class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full hover:bg-carniceria-chip text-carniceria-muted shrink-0">
                     <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
             <!-- Lista de Cortes Seleccionados -->
             <div id="cart-items-container" aria-label="Cortes seleccionados" class="flex-1 overflow-y-auto p-5 space-y-3">
-                <div class="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
+                <div class="text-center py-10 text-carniceria-muted text-sm">
                     Usá los botones <strong>−</strong> y <strong>+</strong> de cada corte para simular el costo total de tu compra.
                 </div>
             </div>
 
             <!-- Resumen Comparativo de Compra -->
-            <div class="p-5 border-t border-slate-200 dark:border-carniceria-darkBorder bg-slate-50 dark:bg-slate-900/60 space-y-3">
+            <div class="p-5 bg-carniceria-chip/60 space-y-3">
                 <div class="grid grid-cols-2 gap-2">
-                    <div class="p-3 rounded-xl bg-white dark:bg-carniceria-darkCard border border-slate-200 dark:border-slate-800">
-                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Todo en 25 de Mayo</span>
-                        <span id="cart-total-mayo" class="font-bold text-base text-blue-600 dark:text-blue-400 tabular-nums">$0</span>
+                    <div class="p-3.5 rounded-[24px] bg-carniceria-surface">
+                        <span class="text-xs text-carniceria-muted block">Todo en 25 de Mayo</span>
+                        <span id="cart-total-mayo" class="font-medium text-base text-[color:var(--store-mayo)] tabular-nums">$0</span>
                         <span id="cart-missing-mayo" class="text-xs font-medium text-rose-600 dark:text-rose-400 block mt-0.5"></span>
                     </div>
-                    <div class="p-3 rounded-xl bg-white dark:bg-carniceria-darkCard border border-slate-200 dark:border-slate-800">
-                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Todo en Red Angus</span>
-                        <span id="cart-total-angus" class="font-bold text-base text-red-600 dark:text-red-400 tabular-nums">$0</span>
+                    <div class="p-3.5 rounded-[24px] bg-carniceria-surface">
+                        <span class="text-xs text-carniceria-muted block">Todo en Red Angus</span>
+                        <span id="cart-total-angus" class="font-medium text-base text-[color:var(--store-angus)] tabular-nums">$0</span>
                         <span id="cart-missing-angus" class="text-xs font-medium text-rose-600 dark:text-rose-400 block mt-0.5"></span>
                     </div>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-3">
+                <div class="p-3.5 rounded-[24px] bg-[color:var(--glow)]/50 dark:bg-[color:var(--chip)] flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 block">Compra Inteligente (Mixta)</span>
-                        <span id="cart-smart-saving" class="text-xs text-emerald-700 dark:text-emerald-300">Ahorrás $0 vs el local más caro</span>
+                        <span class="text-xs font-medium text-carniceria-ink block">Compra Inteligente (Mixta)</span>
+                        <span id="cart-smart-saving" class="text-xs text-carniceria-muted">Ahorrás $0 vs el local más caro</span>
                     </div>
-                    <span id="cart-total-smart" class="font-extrabold text-lg text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0">$0</span>
+                    <span id="cart-total-smart" class="font-medium text-lg text-carniceria-ink tabular-nums shrink-0">$0</span>
                 </div>
 
-                <button type="button" onclick="copyShoppingList()" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition">
+                <button type="button" onclick="copyShoppingList()" class="w-full min-h-11 py-2.5 px-4 rounded-full bg-carniceria-primary text-[color:var(--on-primary)] font-medium text-sm flex items-center justify-center gap-2 hover:brightness-95 transition">
                     <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i>
                     Copiar Lista Optimizada por Local
                 </button>
@@ -440,34 +522,34 @@
     <!-- Modal Conexión Supabase -->
     <div id="supabase-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleModal('supabase-modal')" aria-hidden="true"></div>
-        <div role="dialog" aria-modal="true" aria-labelledby="supabase-modal-title" class="relative w-full max-w-md bg-white dark:bg-carniceria-darkCard rounded-2xl border border-slate-200 dark:border-carniceria-darkBorder p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div role="dialog" aria-modal="true" aria-labelledby="supabase-modal-title" class="relative w-full max-w-md bg-carniceria-surface rounded-[32px] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
-                    <i data-lucide="database" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true"></i>
-                    <h3 id="supabase-modal-title" class="font-bold text-base">Conectar Tabla Supabase</h3>
+                    <i data-lucide="database" class="w-5 h-5 text-carniceria-icon shrink-0" aria-hidden="true"></i>
+                    <h3 id="supabase-modal-title" class="font-medium text-base">Conectar Tabla Supabase</h3>
                 </div>
-                <button type="button" onclick="toggleModal('supabase-modal')" aria-label="Cerrar configuración de Supabase" class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                <button type="button" onclick="toggleModal('supabase-modal')" aria-label="Cerrar configuración de Supabase" class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full hover:bg-carniceria-chip text-carniceria-muted shrink-0">
                     <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-                Ingresá tus credenciales públicas (Anon Key) para consultar directamente <code class="text-slate-700 dark:text-slate-200">public.precios_carnicerias</code> vía REST API.
+            <p class="text-sm text-carniceria-muted">
+                Ingresá tus credenciales públicas (Anon Key) para consultar directamente <code class="text-carniceria-ink">public.precios_carnicerias</code> vía REST API.
             </p>
             <div class="space-y-3">
                 <div>
-                    <label for="sb-url" class="block text-xs font-medium mb-1 text-slate-700 dark:text-slate-300">Supabase Project URL</label>
-                    <input type="url" id="sb-url" autocomplete="off" value="https://nukgdztrgvystsinjbdr.supabase.co" placeholder="https://tu-proyecto.supabase.co" class="w-full min-h-11 px-3 py-2 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <label for="sb-url" class="block text-[13px] font-medium mb-1.5 text-carniceria-muted">Supabase Project URL</label>
+                    <input type="url" id="sb-url" autocomplete="off" value="https://nukgdztrgvystsinjbdr.supabase.co" placeholder="https://tu-proyecto.supabase.co" class="w-full min-h-11 px-4 py-2 text-base sm:text-sm rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                 </div>
                 <div>
-                    <label for="sb-key" class="block text-xs font-medium mb-1 text-slate-700 dark:text-slate-300">Supabase Anon Public Key</label>
-                    <input type="password" id="sb-key" autocomplete="off" value="sb_publishable_DS3z9GulUKHkCA9xiNQZQA_yLRNZtsY" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full min-h-11 px-3 py-2 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50">
+                    <label for="sb-key" class="block text-[13px] font-medium mb-1.5 text-carniceria-muted">Supabase Anon Public Key</label>
+                    <input type="password" id="sb-key" autocomplete="off" value="sb_publishable_DS3z9GulUKHkCA9xiNQZQA_yLRNZtsY" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full min-h-11 px-4 py-2 text-base sm:text-sm rounded-full bg-carniceria-chip border-0 text-carniceria-ink focus:outline-none focus:ring-2 focus:ring-[color:var(--link)]/40">
                 </div>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="toggleModal('supabase-modal')" class="inline-flex items-center justify-center min-h-11 px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onclick="toggleModal('supabase-modal')" class="inline-flex items-center justify-center min-h-11 px-3 py-2 text-sm font-medium rounded-full bg-carniceria-chip hover:bg-[color:var(--chip-strong)]">
                     Cancelar
                 </button>
-                <button type="button" id="connect-btn" onclick="connectSupabase()" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-600 transition disabled:opacity-70 disabled:cursor-not-allowed">
+                <button type="button" id="connect-btn" onclick="connectSupabase()" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-medium rounded-full bg-carniceria-primary text-[color:var(--on-primary)] hover:brightness-95 transition disabled:opacity-60 disabled:cursor-not-allowed">
                     <span id="connect-spinner" class="hidden w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span>
                     <span id="connect-btn-text">Cargar Datos</span>
                 </button>
@@ -599,12 +681,12 @@
                 error: 'Sin conexión'
             };
             const styles = {
-                connecting: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/20',
-                live: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20',
-                error: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/20'
+                connecting: 'bg-carniceria-chip text-carniceria-muted',
+                live: 'bg-carniceria-chip text-carniceria-ink',
+                error: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
             };
             badge.textContent = labels[mode] || labels.connecting;
-            badge.className = `text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ${styles[mode] || styles.connecting}`;
+            badge.className = `hidden sm:inline-block text-[11px] font-medium px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap ${styles[mode] || styles.connecting}`;
         }
 
         function setLoadingUI(isLoading) {
@@ -747,9 +829,9 @@
                 if (!el) return;
                 el.setAttribute('aria-pressed', key === view ? 'true' : 'false');
                 if (key === view) {
-                    el.className = 'px-2 min-h-10 py-1.5 md:py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1';
+                    el.className = 'px-3 h-10 md:h-8 py-1 text-xs font-medium rounded-full bg-carniceria-surface text-carniceria-ink shadow-sm transition flex items-center justify-center gap-1';
                 } else {
-                    el.className = 'px-2 min-h-10 py-1.5 md:py-1 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1';
+                    el.className = 'px-3 h-10 md:h-8 py-1 text-xs font-medium rounded-full text-carniceria-muted hover:text-carniceria-ink transition flex items-center justify-center gap-1';
                 }
             });
 
@@ -879,14 +961,14 @@
         }
 
         function bestBadgeHTML() {
-            return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">MEJOR</span>';
+            return '<span class="text-[10px] font-medium tracking-wide px-2 py-0.5 rounded-full bg-carniceria-chip text-carniceria-ink">MEJOR</span>';
         }
 
         function getPriceHTML(has, price, isBest) {
             if (!has) {
-                return '<span class="text-xs font-medium text-slate-500 dark:text-slate-400">No disponible</span>';
+                return '<span class="text-xs font-normal text-carniceria-muted">No disponible</span>';
             }
-            return `<span class="font-extrabold text-base tabular-nums ${isBest ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}">${formatARS(price)}</span>${isBest ? bestBadgeHTML() : ''}`;
+            return `<span class="${isBest ? 'font-semibold' : 'font-medium'} text-base text-carniceria-ink tabular-nums">${formatARS(price)}</span>${isBest ? bestBadgeHTML() : ''}`;
         }
 
         function getItemState(item, isPromo) {
@@ -932,26 +1014,26 @@
         function getDiffHTML(st) {
             if (st.soloMayo || st.soloAngus) {
                 const store = st.soloMayo ? '25 de Mayo' : 'Red Angus';
-                const color = st.soloMayo ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400';
-                return `<span class="text-xs text-slate-500 dark:text-slate-400">Solo en <strong class="${color}">${store}</strong></span>`;
+                const color = st.soloMayo ? 'text-[color:var(--store-mayo)]' : 'text-[color:var(--store-angus)]';
+                return `<span class="text-xs text-carniceria-muted">Solo en <strong class="font-medium ${color}">${store}</strong></span>`;
             }
             if (st.empate) {
-                return '<span class="text-xs text-slate-500 dark:text-slate-400">Mismo precio</span>';
+                return '<span class="text-xs text-carniceria-muted">Mismo precio</span>';
             }
             if (st.diff !== null && st.ahorroPct !== null) {
-                const color = st.bestStore === '25 de Mayo' ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400';
+                const color = st.bestStore === '25 de Mayo' ? 'text-[color:var(--store-mayo)]' : 'text-[color:var(--store-angus)]';
                 return `
                     <div class="inline-flex flex-col items-start">
                         <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">-${formatARS(st.diff)}</span>
-                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">${st.ahorroPct.toFixed(1)}%</span>
+                            <span class="font-medium text-xs text-[color:var(--save)] tabular-nums">-${formatARS(st.diff)}</span>
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-carniceria-chip text-carniceria-muted tabular-nums">${st.ahorroPct.toFixed(1)}%</span>
                         </div>
-                        <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Conviene <strong class="${color}">${escapeHTML(st.bestStore)}</strong>
+                        <span class="text-xs text-carniceria-muted mt-0.5">
+                            Conviene <strong class="font-medium ${color}">${escapeHTML(st.bestStore)}</strong>
                         </span>
                     </div>`;
             }
-            return '<span class="text-xs text-slate-500 dark:text-slate-400">Sin comparación</span>';
+            return '<span class="text-xs text-carniceria-muted">Sin comparación</span>';
         }
 
         function buildQtyStepper(item, st, isPromo, variant = 'table') {
@@ -963,23 +1045,23 @@
             const active = qty > 0;
 
             const groupClass = isCompact
-                ? 'inline-flex items-center rounded-xl border overflow-hidden'
-                : 'w-full inline-flex items-center rounded-xl border overflow-hidden';
+                ? 'inline-flex items-center rounded-full overflow-hidden'
+                : 'w-full inline-flex items-center rounded-full overflow-hidden';
             const stateClass = active
-                ? 'border-orange-500/50 bg-orange-500/10'
-                : 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800';
+                ? 'bg-orange-500/15 ring-2 ring-orange-400/70 dark:bg-orange-500/20'
+                : 'bg-carniceria-chip';
             const buttonClass = isCompact
-                ? 'inline-flex items-center justify-center min-w-9 min-h-9 px-2 text-base font-bold transition disabled:opacity-35 disabled:cursor-not-allowed'
-                : 'flex-1 inline-flex items-center justify-center min-h-11 px-3 text-xl font-bold transition disabled:opacity-35 disabled:cursor-not-allowed';
+                ? 'inline-flex items-center justify-center min-w-9 min-h-9 px-2 text-base font-medium transition disabled:opacity-35 disabled:cursor-not-allowed'
+                : 'flex-1 inline-flex items-center justify-center min-h-11 px-3 text-xl font-medium transition disabled:opacity-35 disabled:cursor-not-allowed';
             const buttonColor = active
                 ? 'text-orange-700 dark:text-orange-300 hover:bg-orange-500/15'
-                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
+                : 'text-carniceria-ink hover:bg-[color:var(--chip-strong)]';
             const labelClass = isCompact
-                ? 'min-w-14 px-1 text-center text-xs font-bold tabular-nums select-none'
-                : 'min-w-20 px-2 text-center text-sm font-bold tabular-nums select-none';
+                ? 'min-w-14 px-1 text-center text-xs font-medium tabular-nums select-none'
+                : 'min-w-20 px-2 text-center text-sm font-medium tabular-nums select-none';
             const labelColor = active
                 ? 'text-orange-700 dark:text-orange-300'
-                : 'text-slate-600 dark:text-slate-300';
+                : 'text-carniceria-muted';
 
             return `
                 <div class="${groupClass} ${stateClass}" role="group" aria-label="Cantidad de ${corteName}">
@@ -995,15 +1077,15 @@
             const category = escapeHTML(item.categoria || (isPromo ? 'Promoción' : 'Corte x Kg'));
 
             return `
-            <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition group">
+            <tr class="hover:bg-carniceria-chip/50 transition group">
                 <!-- Corte Normalizado & Metadata -->
                 <td class="py-3.5 px-4 align-middle">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-slate-900 dark:text-white">${corteName}</span>
-                            ${isPromo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/20">${st.kg} KG</span>` : ''}
+                            <span class="font-medium text-carniceria-ink">${corteName}</span>
+                            ${isPromo ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-carniceria-chip text-carniceria-muted">${st.kg} KG</span>` : ''}
                         </div>
-                        <span class="text-xs text-slate-500 dark:text-slate-400">${category}</span>
+                        <span class="text-xs text-carniceria-muted">${category}</span>
                     </div>
                 </td>
 
@@ -1013,8 +1095,8 @@
                         <div class="flex items-center justify-end gap-2 flex-wrap">
                             ${getPriceHTML(st.hasMayo, st.pMayo, st.isMayoBest)}
                         </div>
-                        ${isPromo && st.pMayoKg ? `<span class="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">Equivale a ${formatARS(st.pMayoKg)} / kg</span>` : ''}
-                        ${st.showMayoName ? `<span class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 max-w-full" title="${escapeHTML(st.mayoName)}">${escapeHTML(st.mayoName)}</span>` : ''}
+                        ${isPromo && st.pMayoKg ? `<span class="text-xs font-medium text-[color:var(--store-mayo)] tabular-nums">Equivale a ${formatARS(st.pMayoKg)} / kg</span>` : ''}
+                        ${st.showMayoName ? `<span class="text-xs text-carniceria-muted line-clamp-1 max-w-full" title="${escapeHTML(st.mayoName)}">${escapeHTML(st.mayoName)}</span>` : ''}
                     </div>
                 </td>
 
@@ -1024,8 +1106,8 @@
                         <div class="flex items-center justify-end gap-2 flex-wrap">
                             ${getPriceHTML(st.hasAngus, st.pAngus, st.isAngusBest)}
                         </div>
-                        ${isPromo && st.pAngusKg ? `<span class="text-xs font-semibold text-red-600 dark:text-red-400 tabular-nums">Equivale a ${formatARS(st.pAngusKg)} / kg</span>` : ''}
-                        ${st.showAngusName ? `<span class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 max-w-full" title="${escapeHTML(st.angusName)}">${escapeHTML(st.angusName)}</span>` : ''}
+                        ${isPromo && st.pAngusKg ? `<span class="text-xs font-medium text-[color:var(--store-angus)] tabular-nums">Equivale a ${formatARS(st.pAngusKg)} / kg</span>` : ''}
+                        ${st.showAngusName ? `<span class="text-xs text-carniceria-muted line-clamp-1 max-w-full" title="${escapeHTML(st.angusName)}">${escapeHTML(st.angusName)}</span>` : ''}
                     </div>
                 </td>
 
@@ -1051,32 +1133,32 @@
             <article class="p-4 space-y-3">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white break-words">${corteName}</h3>
-                        ${isPromo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/20">${st.kg} KG</span>` : ''}
+                        <h3 class="font-medium text-base text-carniceria-ink break-words">${corteName}</h3>
+                        ${isPromo ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-carniceria-chip text-carniceria-muted">${st.kg} KG</span>` : ''}
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${category}</p>
+                    <p class="text-xs text-carniceria-muted mt-0.5">${category}</p>
                 </div>
 
                 <div data-store-grid class="grid grid-cols-2 gap-2.5">
-                    <div data-store-block="mayo" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
-                        <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" aria-hidden="true"></span> 25 de Mayo
+                    <div data-store-block="mayo" class="rounded-[20px] bg-carniceria-chip p-3 min-w-0">
+                        <span class="flex items-center gap-1.5 text-xs font-medium text-[color:var(--store-mayo)]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--store-mayo)] shrink-0" aria-hidden="true"></span> 25 de Mayo
                         </span>
                         <div class="mt-1 flex items-center gap-1.5 flex-wrap">
                             ${getPriceHTML(st.hasMayo, st.pMayo, st.isMayoBest)}
                         </div>
-                        ${isPromo && st.pMayoKg ? `<span class="block text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums mt-0.5">Equivale a ${formatARS(st.pMayoKg)} / kg</span>` : ''}
-                        ${st.showMayoName ? `<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(st.mayoName)}</span>` : ''}
+                        ${isPromo && st.pMayoKg ? `<span class="block text-xs font-medium text-[color:var(--store-mayo)] tabular-nums mt-0.5">Equivale a ${formatARS(st.pMayoKg)} / kg</span>` : ''}
+                        ${st.showMayoName ? `<span class="block text-xs text-carniceria-muted mt-0.5 break-words">${escapeHTML(st.mayoName)}</span>` : ''}
                     </div>
-                    <div data-store-block="angus" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 min-w-0">
-                        <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" aria-hidden="true"></span> Red Angus
+                    <div data-store-block="angus" class="rounded-[20px] bg-carniceria-chip p-3 min-w-0">
+                        <span class="flex items-center gap-1.5 text-xs font-medium text-[color:var(--store-angus)]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--store-angus)] shrink-0" aria-hidden="true"></span> Red Angus
                         </span>
                         <div class="mt-1 flex items-center gap-1.5 flex-wrap">
                             ${getPriceHTML(st.hasAngus, st.pAngus, st.isAngusBest)}
                         </div>
-                        ${isPromo && st.pAngusKg ? `<span class="block text-xs font-semibold text-red-600 dark:text-red-400 tabular-nums mt-0.5">Equivale a ${formatARS(st.pAngusKg)} / kg</span>` : ''}
-                        ${st.showAngusName ? `<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(st.angusName)}</span>` : ''}
+                        ${isPromo && st.pAngusKg ? `<span class="block text-xs font-medium text-[color:var(--store-angus)] tabular-nums mt-0.5">Equivale a ${formatARS(st.pAngusKg)} / kg</span>` : ''}
+                        ${st.showAngusName ? `<span class="block text-xs text-carniceria-muted mt-0.5 break-words">${escapeHTML(st.angusName)}</span>` : ''}
                     </div>
                 </div>
 
@@ -1190,7 +1272,7 @@
 
             if (cart.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
+                    <div class="text-center py-10 text-carniceria-muted text-sm">
                         Usá los botones <strong>−</strong> y <strong>+</strong> de cada corte para simular el costo total de tu compra.
                     </div>`;
                 resetCartTotals();
@@ -1238,15 +1320,15 @@
                 const itemName = escapeHTML(item.corte_normalizado || 'Sin nombre');
 
                 return `
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+                <div class="p-3.5 rounded-[20px] bg-carniceria-chip flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="font-bold text-sm text-slate-900 dark:text-white break-words">${itemName}<span class="text-slate-500 dark:text-slate-400 font-normal">${kgLabel}</span></p>
-                        <p class="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-0.5 tabular-nums">${bestText}</p>
+                        <p class="font-medium text-sm text-carniceria-ink break-words">${itemName}<span class="text-carniceria-muted font-normal">${kgLabel}</span></p>
+                        <p class="text-xs text-carniceria-muted font-normal mt-0.5 tabular-nums">${bestText}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="changeCartQty(${jsId(item.id)}, -1)" aria-label="Restar una unidad de ${itemName}" class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-base font-bold hover:opacity-80">-</button>
-                        <span class="text-sm font-bold min-w-6 text-center tabular-nums">${c.qty}</span>
-                        <button type="button" onclick="changeCartQty(${jsId(item.id)}, 1)" aria-label="Sumar una unidad de ${itemName}" class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-base font-bold hover:opacity-80">+</button>
+                        <button type="button" onclick="changeCartQty(${jsId(item.id)}, -1)" aria-label="Restar una unidad de ${itemName}" class="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-carniceria-surface flex items-center justify-center text-base font-medium hover:brightness-95">-</button>
+                        <span class="text-sm font-medium min-w-6 text-center tabular-nums">${c.qty}</span>
+                        <button type="button" onclick="changeCartQty(${jsId(item.id)}, 1)" aria-label="Sumar una unidad de ${itemName}" class="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-carniceria-surface flex items-center justify-center text-base font-medium hover:brightness-95">+</button>
                     </div>
                 </div>
                 `;
@@ -1340,7 +1422,7 @@
         function syncThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');
             const meta = document.getElementById('theme-color-meta');
-            if (meta) meta.setAttribute('content', isDark ? '#0f1115' : '#ffffff');
+            if (meta) meta.setAttribute('content', isDark ? '#111214' : '#faf9f9');
             const btn = document.getElementById('theme-toggle-btn');
             if (btn) {
                 const label = isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
@@ -1435,11 +1517,11 @@
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
             const colors = {
-                success: 'bg-emerald-700 text-white',
+                success: 'bg-carniceria-primary text-[color:var(--on-primary)]',
                 error: 'bg-rose-600 text-white',
-                info: 'bg-slate-800 text-white border border-slate-700'
+                info: 'bg-carniceria-chip text-carniceria-ink'
             };
-            el.className = `px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg transition-all duration-300 max-w-sm w-full sm:w-auto ${colors[type] || colors.info}`;
+            el.className = `px-4 py-2.5 rounded-full text-[13px] font-medium shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-all duration-300 max-w-sm w-full sm:w-auto ${colors[type] || colors.info}`;
             el.textContent = msg;
             container.appendChild(el);
             setTimeout(() => {
